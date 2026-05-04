@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Cart — SmartCanteen{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">🛒 Your Cart</h1>
+    <p class="page-subtitle">
+      {% if cart_items %}
+        {{ cart_items | length }} item(s) — review your order before proceeding
+      {% else %}
+        Your cart is empty
+      {% endif %}
+    </p>
+  </div>
+
+  {% if cart_items %}
+
+  <!-- ── CART SECTION ── -->
+  <div id="cartSection">
+    <div class="cart-layout">
+
+      <!-- Left: Cart Items -->
+      <div class="cart-items-list" id="cartItemsList">
+        {% for item in cart_items %}
+        <div class="cart-item animate-in" data-id="{{ item.id }}" id="cart-row-{{ item.id }}">
+
+          <!-- Emoji -->
+          <div class="cart-item-emoji">{{ item.emoji }}</div>
+
+          <!-- Info -->
+          <div class="cart-item-info">
+            <div class="cart-item-name">{{ item.name }}</div>
+            <div class="cart-item-price">
+              ₹{{ (item.price * item.qty) | int }}
+              <span class="cart-item-unit">₹{{ item.price }} × {{ item.qty }}</span>
+            </div>
+          </div>
+
+          <!-- Quantity Controls -->
+          <div class="qty-controls">
+            <button class="qty-btn" data-action="decrease" data-id="{{ item.id }}" title="Decrease">−</button>
+            <span class="qty-num">{{ item.qty }}</span>
+            <button class="qty-btn" data-action="increase" data-id="{{ item.id }}" title="Increase">+</button>
+          </div>
+
+          <!-- Remove -->
+          <button class="remove-btn" data-action="remove" data-id="{{ item.id }}" title="Remove item">🗑️</button>
+
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Right: Order Summary -->
+      <div class="cart-summary" id="cartSummaryBox">
+        <h2 class="summary-title">Order Summary</h2>
+
+        <div class="summary-rows">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span class="val" id="sumSubtotal">₹{{ subtotal | int }}</span>
+          </div>
+          <div class="summary-row">
+            <span>GST (5%)</span>
+            <span class="val" id="sumTax">₹{{ tax | round(2) }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery</span>
+            <span class="val" style="color:var(--success);">FREE</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <span class="val" id="sumTotal">₹{{ (subtotal + tax) | int }}</span>
+          </div>
+        </div>
+
+        <!-- Delivery Note -->
+        <div style="
+          margin-top: 16px;
+          background: rgba(76,175,130,0.1);
+          border: 1px solid rgba(76,175,130,0.25);
+          border-radius: 10px;
+          padding: 12px;
+          font-size: 0.82rem;
+          color: var(--text-secondary);
+          display:flex; gap: 8px; align-items:center;
+        ">
+          ⏱️ Estimated time: <strong style="color:var(--success);">15–20 minutes</strong>
+        </div>
+
+        <!-- Proceed to Payment -->
+        <a href="{{ url_for('payment') }}" class="place-order-btn" style="text-decoration:none; display:flex;" id="proceedPayBtn">
+          💳 Proceed to Payment
+        </a>
+
+        <!-- Back to menu -->
+        <a href="{{ url_for('menu') }}" style="
+          display:block; text-align:center; margin-top:14px;
+          color: var(--text-muted); font-size:0.85rem;
+        ">← Continue Shopping</a>
+      </div>
+
+    </div>
+  </div>
+
+  {% else %}
+
+  <!-- ── EMPTY CART STATE ── -->
+  <div class="empty-cart animate-in">
+    <div class="empty-cart-icon">🛒</div>
+    <h2>Your cart is empty</h2>
+    <p>Looks like you haven't added anything yet. Explore our menu!</p>
+    <a href="{{ url_for('menu') }}" class="btn btn-primary">🍽️ Browse Menu</a>
+  </div>
+
+  {% endif %}
+
+</div>
+{% endblock %}

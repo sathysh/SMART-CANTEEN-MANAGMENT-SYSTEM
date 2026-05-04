@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Menu — SmartCanteen{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">🍴 Our Menu</h1>
+    <p class="page-subtitle">Fresh food prepared daily — pick your favourites!</p>
+  </div>
+
+  <!-- Toolbar: Search + Category Tabs -->
+  <div class="menu-toolbar">
+
+    <!-- Search -->
+    <form class="search-box" method="GET" action="{{ url_for('menu') }}" id="searchForm"
+      onsubmit="event.preventDefault(); initMenuSearchSubmit();">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" id="menuSearch" name="search" placeholder="Search food items..."
+        value="{{ search }}" autocomplete="off" aria-label="Search food items" />
+      <input type="hidden" name="category" value="{{ active_category }}" />
+    </form>
+
+    <!-- Category Tabs -->
+    <div class="category-tabs">
+      {% for cat in categories %}
+      <button class="tab-btn {% if cat == active_category %}active{% endif %}" onclick="filterCategory('{{ cat }}')"
+        id="tab-{{ cat | lower | replace(' ', '-') }}">
+        {% if cat == 'All' %}🍽️
+        {% elif cat == 'Breakfast' %}🌅
+        {% elif cat == 'Lunch' %}☀️
+        {% elif cat == 'Snacks' %}🍟
+        {% elif cat == 'Drinks' %}🥤
+        {% endif %}
+        {{ cat }}
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Results count -->
+  {% if search %}
+  <p style="color: var(--text-secondary); margin-bottom: 20px; font-size:0.9rem;">
+    🔎 Showing results for "<strong style="color:var(--text-primary)">{{ search }}</strong>":
+    <strong style="color:var(--primary)">{{ items|length }}</strong> item(s) found
+  </p>
+  {% endif %}
+
+  <!-- Food Grid -->
+  <div class="menu-grid">
+    {% if items %}
+    {% for item in items %}
+    <div class="food-card animate-in" id="food-card-{{ item.id }}">
+
+      <!-- Emoji banner -->
+      <div class="food-emoji-wrap">{{ item.emoji }}</div>
+
+      <!-- Body -->
+      <div class="food-body">
+        <div class="food-name">{{ item.name }}</div>
+        <div class="food-desc">{{ item.desc }}</div>
+        <div class="food-meta">
+          <div class="food-price">{{ item.price }}</div>
+          <div class="food-rating">
+            <span class="star">⭐</span> {{ item.rating }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Add to cart -->
+      <button class="add-btn" id="add-btn-{{ item.id }}" data-item-id="{{ item.id }}"
+        onclick="addToCart(this.dataset.itemId, this)">
+        🛒 Add to Cart
+      </button>
+
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <h2 style="font-size:1.2rem; font-weight:700;">No items found</h2>
+      <p>Try a different category or search keyword.</p>
+      <a href="{{ url_for('menu') }}" class="btn btn-outline" style="margin-top:20px; display:inline-flex;">View All
+        Items</a>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

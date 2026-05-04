@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Canteen Management System — Order your favourite food from college canteen" />
+  <title>{% block title %}Smart Canteen{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Global Styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar" id="mainNavbar">
+    <div class="nav-container">
+      <a href="{{ url_for('menu') if session.get('user') else url_for('login') }}" class="nav-brand">
+        <span class="brand-icon">🍽️</span>
+        <span class="brand-text">SmartCanteen</span>
+      </a>
+
+      {% if session.get('user') %}
+      <div class="nav-links">
+        <a href="{{ url_for('menu') }}" class="nav-link {% if request.endpoint == 'menu' %}active{% endif %}">
+          <span>Menu</span>
+        </a>
+        <a href="{{ url_for('cart') }}" class="nav-link {% if request.endpoint == 'cart' %}active{% endif %} cart-link">
+          <span>Cart</span>
+          <span class="cart-badge" id="cartBadge">{{ cart_count if cart_count is defined else 0 }}</span>
+        </a>
+        <div class="nav-user">
+          <span class="user-avatar">{{ session.user.name[0].upper() }}</span>
+          <span class="user-name">{{ session.user.name.split()[0] }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline-sm">Logout</a>
+      </div>
+      {% else %}
+      <div class="nav-links">
+        <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary-sm">Register</a>
+      </div>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- ── FLASH MESSAGES ── -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container" id="flashContainer">
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}" role="alert">
+      <span class="flash-icon">{% if category == 'success' %}✅{% else %}❌{% endif %}</span>
+      <span class="flash-msg">{{ message }}</span>
+      <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <!-- ── PAGE CONTENT ── -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <p>🍽️ <strong>SmartCanteen</strong> &mdash; College Canteen Management System</p>
+      <p class="footer-sub">Sprint 1 &bull; Software Engineering Lab &bull; 2024</p>
+    </div>
+  </footer>
+
+  <!-- ── TOAST NOTIFICATION ── -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Global JS -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

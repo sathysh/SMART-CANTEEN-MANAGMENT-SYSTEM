@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — SmartCanteen{% endblock %}
+
+{% block head %}
+<style>
+/* ── Confirmation Page Styles ── */
+.confirm-page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg);
+}
+
+/* Success Hero */
+.confirm-hero {
+  text-align: center;
+  padding: var(--space-xl) var(--space-lg);
+  margin-bottom: var(--space-xl);
+  animation: bounceIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes bounceIn {
+  from { opacity:0; transform: scale(0.5); }
+  to   { opacity:1; transform: scale(1); }
+}
+
+.confirm-icon { font-size: 5rem; margin-bottom: var(--space-md); display: block; }
+.confirm-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--success);
+  margin-bottom: var(--space-sm);
+}
+.confirm-subtitle { color: var(--text-secondary); font-size: 1rem; }
+
+/* Order ID badge */
+.order-id-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: rgba(76,175,130,0.12);
+  border: 1px solid rgba(76,175,130,0.3);
+  border-radius: var(--radius-full);
+  padding: 8px 20px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--success);
+  margin-top: var(--space-md);
+}
+
+/* Info Card */
+.confirm-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: var(--space-lg);
+  margin-bottom: var(--space-md);
+  animation: slideUp 0.4s ease both;
+}
+.confirm-card:nth-child(2) { animation-delay: 0.1s; }
+.confirm-card:nth-child(3) { animation-delay: 0.2s; }
+
+.confirm-card-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Order details grid */
+.order-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+}
+.meta-item .meta-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.meta-item .meta-val {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Payment method chip */
+.pay-method-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,107,53,0.1);
+  border: 1px solid rgba(255,107,53,0.25);
+  border-radius: var(--radius-full);
+  padding: 5px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Ordered items list */
+.ordered-items { display: flex; flex-direction: column; gap: var(--space-sm); }
+.ordered-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ordered-item:last-child { border-bottom: none; padding-bottom: 0; }
+.ordered-item .o-emoji { font-size: 1.5rem; }
+.ordered-item .o-name  { flex: 1; font-weight: 600; font-size: 0.9rem; }
+.ordered-item .o-qty   { color: var(--text-muted); font-size: 0.82rem; }
+.ordered-item .o-price { font-weight: 700; color: var(--primary); }
+
+/* Price breakdown */
+.price-breakdown { display: flex; flex-direction: column; gap: var(--space-sm); }
+.pb-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+.pb-row .pb-val { font-weight: 600; color: var(--text-primary); }
+.pb-row.grand {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-sm);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.pb-row.grand .pb-val { color: var(--success); font-size: 1.25rem; }
+
+/* Status badge */
+.status-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  background: rgba(76,175,130,0.08);
+  border: 1px solid rgba(76,175,130,0.25);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-md);
+}
+.status-icon { font-size: 2rem; }
+.status-text .status-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 2px; }
+.status-text .status-val   { font-size: 1rem; font-weight: 700; color: var(--success); }
+
+/* Action buttons */
+.confirm-actions {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+  flex-wrap: wrap;
+}
+.confirm-actions .btn { flex: 1; min-width: 140px; }
+
+/* Confetti animation overlay */
+.confetti-bar {
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary), #FFB74D, var(--success), var(--primary));
+  background-size: 300% 100%;
+  animation: shimmer 2s linear infinite;
+  border-radius: var(--radius-full);
+  margin-bottom: var(--space-xl);
+}
+@keyframes shimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+/* Step indicator */
+.steps {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--space-xl);
+}
+.step { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: var(--text-muted); }
+.step.done  { color: var(--success); }
+.step.active { color: var(--primary); }
+.step-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.78rem; font-weight: 700;
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+}
+.step.done  .step-num { background: var(--success); border-color: var(--success); color: white; }
+.step.active .step-num { background: var(--primary); border-color: var(--primary); color: white; }
+.step-line { height: 2px; width: 48px; background: var(--border); margin: 0 8px; }
+.step-line.done { background: var(--success); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <!-- Shimmer progress bar -->
+  <div class="confetti-bar"></div>
+
+  <!-- Step Indicator -->
+  <div class="steps">
+    <div class="step done">
+      <div class="step-num">✓</div>
+      <span>Cart</span>
+    </div>
+    <div class="step-line done"></div>
+    <div class="step done">
+      <div class="step-num">✓</div>
+      <span>Payment</span>
+    </div>
+    <div class="step-line done"></div>
+    {% if order.payment_method == 'GPay (UPI)' %}
+    <div class="step done">
+      <div class="step-num">✓</div>
+      <span>GPay QR</span>
+    </div>
+    <div class="step-line done"></div>
+    {% endif %}
+    <div class="step active">
+      <div class="step-num">✓</div>
+      <span>Confirmed</span>
+    </div>
+  </div>
+
+  <div class="confirm-page" style="padding: 0;">
+
+    <!-- Hero -->
+    <div class="confirm-hero">
+      <span class="confirm-icon">🎉</span>
+      <h1 class="confirm-title">Order Placed Successfully!</h1>
+      <p class="confirm-subtitle">
+        Thank you, <strong>{{ order.user_name.split(' ')[0] }}</strong>! Your order has been received.
+      </p>
+      <div class="order-id-badge">
+        🏷️ Order ID: <strong>{{ order.order_id }}</strong>
+      </div>
+    </div>
+
+    <!-- Status Banner -->
+    <div class="status-banner">
+      <div class="status-icon">⏱️</div>
+      <div class="status-text">
+        <div class="status-label">Order Status</div>
+        <div class="status-val">✅ Order Placed Successfully — Ready in 15–20 minutes</div>
+      </div>
+    </div>
+
+    <!-- Order Details -->
+    <div class="confirm-card">
+      <div class="confirm-card-title">📋 Order Details</div>
+      <div class="order-meta">
+        <div class="meta-item">
+          <div class="meta-label">Order ID</div>
+          <div class="meta-val">{{ order.order_id }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Order Time</div>
+          <div class="meta-val">{{ order.order_time }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Customer</div>
+          <div class="meta-val">{{ order.user_name }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Payment Method</div>
+          <div class="meta-val">
+            {% if order.payment_method == 'GPay (UPI)' %}
+            <span class="pay-method-chip" style="background:rgba(66,133,244,0.1); border-color:rgba(66,133,244,0.25); color:#4285F4;">
+              <span style="font-weight:800;"><span style="color:#4285F4;">G</span><span style="color:#EA4335;">o</span><span style="color:#FBBC05;">o</span><span style="color:#4285F4;">g</span><span style="color:#34A853;">l</span><span style="color:#EA4335;">e</span> Pay</span>
+            </span>
+            {% elif order.payment_method == 'Credit/Debit Card' %}
+            <span class="pay-method-chip">💳 Credit/Debit Card</span>
+            {% else %}
+            <span class="pay-method-chip" style="background:rgba(255,183,77,0.1); border-color:rgba(255,183,77,0.25); color:var(--warning);">💵 Cash on Delivery</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Items Ordered -->
+    <div class="confirm-card">
+      <div class="confirm-card-title">🍽️ Items Ordered</div>
+      <div class="ordered-items">
+        {% for item in order['items'] %}
+        <div class="ordered-item">
+          <span class="o-emoji">{{ item.emoji }}</span>
+          <span class="o-name">{{ item.name }}</span>
+          <span class="o-qty">× {{ item.qty }}</span>
+          <span class="o-price">₹{{ (item.price * item.qty) | int }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Price Breakdown -->
+    <div class="confirm-card">
+      <div class="confirm-card-title">💰 Price Breakdown</div>
+      <div class="price-breakdown">
+        <div class="pb-row">
+          <span>Subtotal</span>
+          <span class="pb-val">₹{{ order.subtotal | int }}</span>
+        </div>
+        <div class="pb-row">
+          <span>GST (5%)</span>
+          <span class="pb-val">₹{{ order.tax | round(2) }}</span>
+        </div>
+        <div class="pb-row">
+          <span>Delivery</span>
+          <span class="pb-val" style="color:var(--success);">FREE</span>
+        </div>
+        <div class="pb-row grand">
+          <span>Total Paid</span>
+          <span class="pb-val">₹{{ order.total | int }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="confirm-actions">
+      <a href="{{ url_for('menu') }}" class="btn btn-primary">
+        🍽️ Order More Food
+      </a>
+      <a href="{{ url_for('logout') }}" class="btn btn-ghost">
+        👋 Logout
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Clear cart badge — order is done
+  document.addEventListener('DOMContentLoaded', () => {
+    const badge = document.getElementById('cartBadge');
+    if (badge) badge.textContent = '0';
+  });
+</script>
+{% endblock %}

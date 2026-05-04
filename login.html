@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Login — SmartCanteen{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card animate-in">
+
+    <!-- Header -->
+    <div class="auth-header">
+      <span class="auth-logo">🍽️</span>
+      <h1 class="auth-title">Welcome Back!</h1>
+      <p class="auth-subtitle">Sign in to your SmartCanteen account</p>
+    </div>
+
+    <!-- Demo Credentials Hint -->
+    <div class="demo-hint" style="
+      background: rgba(255,107,53,0.08);
+      border: 1px solid rgba(255,107,53,0.25);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    ">
+      🧪 <strong style="color: var(--primary);">Demo Account:</strong>
+      &nbsp; demo@college.edu &nbsp;|&nbsp; demo123
+    </div>
+
+    <!-- Login Form -->
+    <form class="auth-form" id="loginForm" method="POST" action="{{ url_for('login') }}" novalidate>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <div class="input-wrapper">
+          <span class="input-icon">📧</span>
+          <input
+            class="form-input"
+            type="email"
+            id="email"
+            name="email"
+            placeholder="your@college.edu"
+            value="{{ form_email }}"
+            required
+            autocomplete="email"
+          />
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          <input
+            class="form-input"
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+            autocomplete="current-password"
+          />
+          <button type="button" class="toggle-password" data-target="password" onclick="togglePassword(this)">👁️</button>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
+        🔑 Sign In
+      </button>
+
+    </form>
+
+    <!-- Divider -->
+    <div class="divider" style="margin: 28px 0;">or</div>
+
+    <!-- Footer Link -->
+    <p class="form-footer">
+      New to SmartCanteen? <a href="{{ url_for('register') }}">Create an account</a>
+    </p>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    const email = document.getElementById('email').value.trim();
+    const pass  = document.getElementById('password').value;
+    if (!email || !pass) {
+      e.preventDefault();
+      showToast('❌ Please enter both email and password.');
+    }
+  });
+</script>
+{% endblock %}
